@@ -10,5 +10,9 @@ jobs:
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: '24'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run compile
+      - run: git diff --exit-code -- camera-controller.js camera.js game.js motion.js
       - run: npm test
       - run: node --check game.js

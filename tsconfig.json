@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "strict": true,
+    "outDir": ".",
+    "rootDir": ".",
+    "noEmitOnError": true
+  },
+  "include": [
+    "camera-controller.ts",
+    "camera.ts",
+    "game.ts",
+    "motion.ts"
+  ],
+  "exclude": []
+}
