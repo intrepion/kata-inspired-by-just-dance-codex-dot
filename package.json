@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test *.test.js",
     "typecheck": "tsc --noEmit",
-    "compile": "tsc -p tsconfig.json"
+    "compile": "tsc -p tsconfig.json",
+    "coverage": "node tools/coverage/run.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3"
