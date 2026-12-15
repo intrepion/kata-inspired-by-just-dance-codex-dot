@@ -28,9 +28,13 @@ test('controller acquires a fake track, recognizes a gesture, and releases resou
  sample={x:.5,y:.5};raf(100);assert.equal(dot.hidden,false);
  raf(130);assert.equal(checks,1,'throttled frames do not trigger another inference');
  sample={x:.33,y:.5};video.currentTime++;raf(200);assert.deepEqual(moves,['right']);assert.equal(dot.style.left,'74px');
- sample=null;video.currentTime++;raf(600);assert.equal(dot.hidden,true);assert.match(live.textContent,/Hand lost/);
+ sample=null;video.currentTime++;raf(290);
+ assert.equal(dot.hidden,false,'a brief tracking gap keeps the last dot');
+ video.currentTime++;raf(600);assert.equal(dot.hidden,true);assert.match(live.textContent,/Hand lost/);
  win.get('orientationchange')();assert.match(live.textContent,/Orientation changed/);
- document.hidden=true;doc.get('visibilitychange')();assert.equal(video.srcObject,null);assert.equal(stops,1);assert.equal(detectorCloses,1);assert.equal(raf,undefined);
+ const pendingFrame=raf;
+ document.hidden=true;doc.get('visibilitychange')();pendingFrame(690);
+ assert.equal(video.srcObject,null);assert.equal(stops,1);assert.equal(detectorCloses,1);assert.equal(raf,undefined);
  trackEnded();assert.equal(stops,1,'stale track event is ignored after cleanup');
  document.hidden=false;await button.emit();await button.emit();assert.equal(detectorCloses,2);assert.equal(stops,2);
  await button.emit();fail=true;video.currentTime++;raf(700);assert.match(status.textContent,/Hand tracking stopped/);
@@ -47,4 +51,9 @@ test('controller acquires a fake track, recognizes a gesture, and releases resou
  assert.equal(video.srcObject,stream);
  stopButton.emit();model.resolve();await late;
  assert.equal(video.srcObject,null);assert.equal(stops,7);assert.equal(detectorCloses,5);assert.equal(raf,undefined);
+ model=Promise.withResolvers();const rejected=button.emit();
+ await new Promise(resolve=>setImmediate(resolve));
+ stopButton.emit();const statusAfterStop=status.textContent;model.reject(Error('late setup rejection'));await rejected;
+ assert.equal(status.textContent,statusAfterStop);
+ assert.equal(stops,8);assert.equal(detectorCloses,5);assert.equal(video.srcObject,null);
 });
